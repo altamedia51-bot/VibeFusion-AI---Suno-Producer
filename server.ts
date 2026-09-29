@@ -16,7 +16,18 @@ async function startServer() {
   // Music fusion generation endpoint
   app.post('/api/music-fusion', async (req: Request, res: Response) => {
     try {
-      const result = await executeMusicFusion(req.body);
+      const customKeyHeader = req.headers['x-gemini-api-key'];
+      const apiKey =
+        typeof customKeyHeader === 'string' && customKeyHeader.trim()
+          ? customKeyHeader.trim()
+          : typeof req.body?.apiKey === 'string' && req.body.apiKey.trim()
+          ? req.body.apiKey.trim()
+          : undefined;
+
+      const result = await executeMusicFusion({
+        ...req.body,
+        apiKey,
+      });
       res.json(result);
     } catch (err: unknown) {
       console.error('Error generating music fusion:', err);

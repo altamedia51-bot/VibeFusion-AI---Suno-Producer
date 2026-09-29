@@ -12,19 +12,43 @@ export class BackendError extends Error {
   }
 }
 
-let aiClient: GoogleGenAI | null = null;
-function getAI(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+let defaultAiClient: GoogleGenAI | null = null;
+
+function getAI(customKey?: string): GoogleGenAI {
+  const cleanKey = customKey ? customKey.trim() : '';
+  const apiKey = cleanKey || process.env.GEMINI_API_KEY || process.env.API_KEY;
+
   if (!apiKey) {
     throw new BackendError(
-      'GEMINI_API_KEY environment variable is not set. Di Vercel, buka Project Settings > Environment Variables, lalu tambahkan GEMINI_API_KEY.',
-      500
+      'Gemini API Key belum disetel. Masukkan Gemini API Key Anda sendiri melalui tombol "API Key" di pojok kanan atas, atau atur GEMINI_API_KEY di environment variables.',
+      401
     );
   }
-  if (!aiClient) {
-    aiClient = new GoogleGenAI({ apiKey });
+
+  // If a custom user key was provided, create a fresh client for this request
+  if (cleanKey) {
+    return new GoogleGenAI({
+      apiKey: cleanKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
   }
-  return aiClient;
+
+  // Reuse default client for server-configured key
+  if (!defaultAiClient) {
+    defaultAiClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return defaultAiClient;
 }
 
 const SYSTEM_PROMPT = `You are a visionary AI Music Producer and Creative Lyricist. 
@@ -129,6 +153,7 @@ async function generateWithFallback(ai: GoogleGenAI, options: GenerateOptions) {
 }
 
 export interface FusionRequestParams {
+  apiKey?: string;
   youtubeTitle?: string;
   fusionStyles?: string[];
   referenceLanguage?: string;
@@ -152,6 +177,7 @@ export interface FusionRequestParams {
 
 export async function executeMusicFusion(params: FusionRequestParams) {
   const {
+    apiKey,
     youtubeTitle = '',
     fusionStyles = [],
     referenceLanguage = 'English',
@@ -210,7 +236,7 @@ export async function executeMusicFusion(params: FusionRequestParams) {
   const structureInstruction = songStructure !== 'Standard (Verse-Chorus)' ? `\n               - SONG STRUCTURE: Force the structure to be "${songStructure}". Adjust the lyrics and metatags to fit this exact structure.` : '';
 
   try {
-    const ai = getAI();
+    const ai = getAI(apiKey);
 
     const response = await generateWithFallback(ai, {
       contents: `Reference Song: "${youtubeTitle}"${referenceContext}
@@ -306,6 +332,14 @@ export async function executeMusicFusion(params: FusionRequestParams) {
           retryAfter = 30;
           message = 'Rate limit reached. Please wait about 30 seconds before retrying.';
         }
+      } else if (
+        errStr.includes('API_KEY_INVALID') ||
+        errStr.includes('API key not valid') ||
+        errStr.includes('API key is invalid') ||
+        errStr.includes('PERMISSION_DENIED')
+      ) {
+        statusCode = 401;
+        message = 'Gemini API Key tidak valid atau izin ditolak. Mohon periksa kembali API Key Anda dari Google AI Studio (aistudio.google.com).';
       } else if (
         errStr.includes('503') ||
         errStr.includes('high demand') ||

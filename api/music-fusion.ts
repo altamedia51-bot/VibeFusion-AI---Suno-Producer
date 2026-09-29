@@ -54,7 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader?.('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
   res.setHeader?.(
     'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, x-gemini-api-key'
   );
 
   if (req.method === 'OPTIONS') {
@@ -71,7 +71,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const body = await parseBody(req);
-    const result = await executeMusicFusion(body);
+    const customHeader = req.headers?.['x-gemini-api-key'];
+    const apiKey =
+      typeof customHeader === 'string' && customHeader.trim()
+        ? customHeader.trim()
+        : typeof body.apiKey === 'string' && body.apiKey.trim()
+        ? body.apiKey.trim()
+        : undefined;
+
+    const result = await executeMusicFusion({
+      ...body,
+      apiKey,
+    });
     return sendResponse(res, 200, result);
   } catch (err: unknown) {
     console.error('API /api/music-fusion error:', err);

@@ -1,5 +1,40 @@
 import { GenerationResult } from "../types";
 
+export const API_KEY_STORAGE_KEY = 'vibefusion_user_gemini_api_key';
+
+export function getStoredApiKey(): string {
+  try {
+    return localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredApiKey(key: string): void {
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      localStorage.setItem(API_KEY_STORAGE_KEY, trimmed);
+    } else {
+      localStorage.removeItem(API_KEY_STORAGE_KEY);
+    }
+  } catch (e) {
+    console.error('Failed to save API key to localStorage', e);
+  }
+}
+
+export function removeStoredApiKey(): void {
+  try {
+    localStorage.removeItem(API_KEY_STORAGE_KEY);
+  } catch (e) {
+    console.error('Failed to remove API key from localStorage', e);
+  }
+}
+
+export function hasCustomApiKey(): boolean {
+  return Boolean(getStoredApiKey());
+}
+
 export class MusicGenerationError extends Error {
   retryAfter?: number;
   statusCode?: number;
@@ -26,14 +61,24 @@ export async function processMusicFusion(
   refVibe: string,
   vocalType: string,
   tempoModifier: string,
-  songStructure: string
+  songStructure: string,
+  overrideApiKey?: string
 ): Promise<GenerationResult> {
+  const activeKey = (overrideApiKey && overrideApiKey.trim()) || getStoredApiKey();
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  if (activeKey) {
+    headers['x-gemini-api-key'] = activeKey;
+  }
+
   const response = await fetch('/api/music-fusion', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers,
     body: JSON.stringify({
+      apiKey: activeKey || undefined,
       youtubeTitle,
       fusionStyles,
       referenceLanguage,

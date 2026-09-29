@@ -1,10 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { AppStatus, GenerationResult } from './types';
-import { processMusicFusion, getYoutubeMetadata, MusicGenerationError } from './services/geminiService';
+import { processMusicFusion, getYoutubeMetadata, MusicGenerationError, hasCustomApiKey } from './services/geminiService';
 import { MusicDashboard } from './components/MusicDashboard';
 import { ResultSection } from './components/ResultSection';
 import { SavedPromptsModal } from './components/SavedPromptsModal';
+import { ApiKeyModal } from './components/ApiKeyModal';
 import { auth, loginWithGoogle, logout } from './services/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 
@@ -103,6 +104,8 @@ export default function App() {
 
   const [user, setUser] = useState<User | null>(null);
   const [showSavedModal, setShowSavedModal] = useState(false);
+  const [showApiKeyModal, setShowApiKeyModal] = useState(false);
+  const [hasUserKey, setHasUserKey] = useState(() => hasCustomApiKey());
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, setUser);
@@ -191,7 +194,33 @@ export default function App() {
   return (
     <div className="min-h-screen p-4 md:p-8 lg:p-12 flex flex-col items-center max-w-7xl mx-auto selection:bg-zinc-800 selection:text-zinc-100">
       {showSavedModal && <SavedPromptsModal onClose={() => setShowSavedModal(false)} />}
-      <div className="w-full flex justify-end mb-8 gap-3">
+      {showApiKeyModal && (
+        <ApiKeyModal
+          isOpen={showApiKeyModal}
+          onClose={() => setShowApiKeyModal(false)}
+          onKeyChanged={(hasKey) => setHasUserKey(hasKey)}
+        />
+      )}
+      <div className="w-full flex justify-end items-center mb-8 gap-3 flex-wrap">
+        {/* BYOK API Key Button */}
+        <button
+          type="button"
+          onClick={() => setShowApiKeyModal(true)}
+          className="flex items-center gap-2 bg-zinc-900/90 hover:bg-zinc-850 px-3.5 py-2 rounded-full border border-zinc-800 text-xs transition-all backdrop-blur-md cursor-pointer hover:border-zinc-700 shadow-sm"
+          title="Pengaturan Google Gemini API Key"
+        >
+          <svg className="w-3.5 h-3.5 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span className="text-[10px] uppercase font-bold tracking-widest text-zinc-300">
+            API Key:
+          </span>
+          <span className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider ${hasUserKey ? 'text-emerald-400' : 'text-zinc-400'}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${hasUserKey ? 'bg-emerald-400 ring-2 ring-emerald-400/30' : 'bg-zinc-500'}`}></span>
+            {hasUserKey ? 'Custom (BYOK)' : 'Shared'}
+          </span>
+        </button>
+
         {user ? (
           <div className="flex items-center gap-4 bg-zinc-900/80 px-4 py-2 rounded-full border border-zinc-800 backdrop-blur-md">
             <span className="text-xs text-zinc-400 font-medium">{user.email}</span>
@@ -448,25 +477,40 @@ export default function App() {
             </button>
           </form>
           {error && (
-            <div className="p-4 bg-red-950/30 border border-red-900/50 rounded-xl text-red-400 text-sm flex items-center justify-between gap-3">
-              <span className="flex-1">{error}</span>
-              {retryCountdown > 0 ? (
+            <div className="p-4 bg-red-950/30 border border-red-900/50 rounded-xl text-red-400 text-sm space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex-1">{error}</span>
+                {retryCountdown > 0 ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="px-3 py-1 bg-red-950/60 text-red-400/50 text-xs font-semibold rounded-md border border-red-900/40 cursor-not-allowed whitespace-nowrap uppercase tracking-wider"
+                  >
+                    Wait {retryCountdown}s
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleGenerate()}
+                    className="px-3 py-1 bg-red-900/40 hover:bg-red-900/70 text-red-200 text-xs font-semibold rounded-md border border-red-800/60 transition-colors whitespace-nowrap cursor-pointer uppercase tracking-wider"
+                  >
+                    Retry Now
+                  </button>
+                )}
+              </div>
+              <div className="pt-2 border-t border-red-900/40 flex items-center justify-between text-xs text-red-300/80">
+                <span>Ingin bebas dari batasan kuota bersama?</span>
                 <button
                   type="button"
-                  disabled
-                  className="px-3 py-1 bg-red-950/60 text-red-400/50 text-xs font-semibold rounded-md border border-red-900/40 cursor-not-allowed whitespace-nowrap uppercase tracking-wider"
+                  onClick={() => setShowApiKeyModal(true)}
+                  className="text-zinc-200 hover:text-white underline font-semibold text-xs ml-2 cursor-pointer flex items-center gap-1"
                 >
-                  Wait {retryCountdown}s
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                  </svg>
+                  Gunakan API Key Sendiri
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleGenerate()}
-                  className="px-3 py-1 bg-red-900/40 hover:bg-red-900/70 text-red-200 text-xs font-semibold rounded-md border border-red-800/60 transition-colors whitespace-nowrap cursor-pointer uppercase tracking-wider"
-                >
-                  Retry Now
-                </button>
-              )}
+              </div>
             </div>
           )}
         </section>
