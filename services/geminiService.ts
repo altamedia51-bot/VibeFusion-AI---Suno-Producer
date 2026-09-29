@@ -54,7 +54,7 @@ export async function processMusicFusion(
   targetLanguage: string,
   creativityLevel: number,
   productionTexture: string,
-  enhancements: { earworm: boolean; humanize: boolean; melodyGuide: boolean; guitarSolo: boolean },
+  enhancements: { earworm: boolean; humanize: boolean; melodyGuide: boolean; guitarSolo: boolean; goldenRatio?: boolean },
   customLyrics: string,
   refArrangement: string,
   refInstruments: string,

@@ -96,6 +96,7 @@ export default function App() {
   const [humanize, setHumanize] = useState(true);
   const [melodyGuide, setMelodyGuide] = useState(false);
   const [guitarSolo, setGuitarSolo] = useState(false);
+  const [goldenRatio, setGoldenRatio] = useState(false);
 
   const [status, setStatus] = useState<AppStatus>(AppStatus.IDLE);
   const [result, setResult] = useState<GenerationResult | null>(null);
@@ -159,7 +160,7 @@ export default function App() {
         targetLanguage,
         creativity,
         texture,
-        { earworm, humanize, melodyGuide, guitarSolo },
+        { earworm, humanize, melodyGuide, guitarSolo, goldenRatio },
         customLyrics,
         refArrangement,
         refInstruments,
@@ -380,6 +381,17 @@ export default function App() {
                   active={guitarSolo}
                   onToggle={() => setGuitarSolo(!guitarSolo)}
                   icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m11.5 19.5-3-3"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m17 14-2.5-2.5"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.5 11.5 14 6l-4.5 4.5 5.5 5.5z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m22 9-3-3"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m8.5 15.5-5 5a1.99 1.99 0 0 1-2.81-2.81l5-5"/></svg>}
+                />
+                <ToggleItem 
+                  label="Golden Ratio Climax"
+                  description="Peak dynamics & drop at 61.8% (Phi)"
+                  active={goldenRatio}
+                  onToggle={() => setGoldenRatio(!goldenRatio)}
+                  icon={
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  }
                 />
               </div>
             </div>

@@ -71,6 +71,7 @@ MELODY & CATCHINESS BLUEPRINT:
 2. STRUCTURE: Use [Verse], [Chorus], [Bridge], [Outro].
 3. METATAGS: Use [Chorus: Catchy Melody], [Hook: Viral Earworm], [Hook: Infectious Melody].
 4. EARWORM MODE: If Earworm Mode is active, you MUST aggressively prioritize hooks. Use repetitive, highly memorable lyrical motifs. The chorus must be an absolute earworm that sticks in the listener's head instantly. Use simple, punchy phrasing and rhythmic repetition. Force the AI to create a melody that is impossible to forget.
+5. GOLDEN RATIO CLIMAX (PHI ~ 0.618): If Golden Ratio Climax is active, mathematically and dynamically engineer the song structure around the 61.8% golden point. Place the highest emotional peak, modulation/key change, or massive drop between the Bridge and the Final Chorus. Insert metatags like [Golden Ratio Climax: Peak Dynamics], [Explosive Drop at 61.8%], or [Modulation Climax].
 
 STRICT FORMATTING RULE (DESCRIPTIVE METATAGS):
 1. Use SQUARE BRACKETS [ ].
@@ -165,6 +166,7 @@ export interface FusionRequestParams {
     humanize?: boolean;
     melodyGuide?: boolean;
     guitarSolo?: boolean;
+    goldenRatio?: boolean;
   };
   customLyrics?: string;
   refArrangement?: string;
@@ -184,7 +186,7 @@ export async function executeMusicFusion(params: FusionRequestParams) {
     targetLanguage = 'English',
     creativityLevel = 50,
     productionTexture = 'Modern & Polished',
-    enhancements = { earworm: false, humanize: false, melodyGuide: false, guitarSolo: false },
+    enhancements = { earworm: false, humanize: false, melodyGuide: false, guitarSolo: false, goldenRatio: false },
     customLyrics = '',
     refArrangement = '',
     refInstruments = '',
@@ -256,6 +258,7 @@ export async function executeMusicFusion(params: FusionRequestParams) {
                  - HUMANIZE: ${enhancements.humanize ? 'Add [Breath], [Sigh], [Ad-lib] for organic feel.' : 'Off'}
                  - MELODY GUIDE: ${enhancements.melodyGuide ? "ACTIVE - Include 'melodic descriptors' in the lyrics to further guide Suno, using examples like [rising pitch], [melismatic], or [power vocals]." : 'Off'}
                  - GUITAR SOLO: ${enhancements.guitarSolo ? 'ACTIVE - Include a guitar solo in the Suno style prompt and add a [Guitar Solo] tag in the lyrics, fitting the current fusion genre.' : 'Off'}
+                 - GOLDEN RATIO CLIMAX: ${enhancements.goldenRatio ? 'ACTIVE - Structure the song so the peak emotional climax, dynamic explosion, key change, or biggest drop occurs precisely at the 61.8% mark (~Phi ratio) between the Bridge and the explosive Final Chorus. Add tags like [Golden Ratio Climax: Peak Dynamics] and [Key Change / Peak Energy].' : 'Off'}
 
                  STRICT: 
                  1. Output JSON.
