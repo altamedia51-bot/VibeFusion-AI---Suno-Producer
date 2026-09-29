@@ -1,0 +1,324 @@
+import { GoogleGenAI, Type } from '@google/genai';
+
+export class BackendError extends Error {
+  statusCode: number;
+  retryAfter?: number;
+
+  constructor(message: string, statusCode = 500, retryAfter?: number) {
+    super(message);
+    this.name = 'BackendError';
+    this.statusCode = statusCode;
+    this.retryAfter = retryAfter;
+  }
+}
+
+let aiClient: GoogleGenAI | null = null;
+function getAI(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+  if (!apiKey) {
+    throw new BackendError(
+      'GEMINI_API_KEY environment variable is not set. Di Vercel, buka Project Settings > Environment Variables, lalu tambahkan GEMINI_API_KEY.',
+      500
+    );
+  }
+  if (!aiClient) {
+    aiClient = new GoogleGenAI({ apiKey });
+  }
+  return aiClient;
+}
+
+const SYSTEM_PROMPT = `You are a visionary AI Music Producer and Creative Lyricist. 
+Your goal is to generate a Suno AI prompt based on a reference song.
+
+CORE RESPONSIBILITY:
+1. MUSICALITY: Analyze the reference song's DNA (Genre, BPM, Mood).
+2. LYRICISM: You MUST write lyrics in the requested [Target Language]. Do NOT just copy the original lyrics verbatim. You must adapt, translate, or rewrite them to fit the melody while using the target language.
+
+ANALYSIS PHASE:
+- Identify the ORIGINAL GENRE of the reference song accurately.
+- Determine BPM, Key, and Mood.
+
+MODE SELECTION:
+1. FUSION MODE (Styles provided): Blend original DNA with new styles.
+2. FAITHFUL MODE (No styles): Keep the musical genre/vibe exactly like the original, BUT write NEW/ADAPTED lyrics in the Target Language.
+
+MELODY & CATCHINESS BLUEPRINT:
+1. RHYTHM: Focus on emotive delivery. Do NOT use artificial fillers like "Tak-dung" or "Boom-bap".
+2. STRUCTURE: Use [Verse], [Chorus], [Bridge], [Outro].
+3. METATAGS: Use [Chorus: Catchy Melody], [Hook: Viral Earworm], [Hook: Infectious Melody].
+4. EARWORM MODE: If Earworm Mode is active, you MUST aggressively prioritize hooks. Use repetitive, highly memorable lyrical motifs. The chorus must be an absolute earworm that sticks in the listener's head instantly. Use simple, punchy phrasing and rhythmic repetition. Force the AI to create a melody that is impossible to forget.
+
+STRICT FORMATTING RULE (DESCRIPTIVE METATAGS):
+1. Use SQUARE BRACKETS [ ].
+2. You MUST use HIGHLY DESCRIPTIVE tags that inject the musical DNA directly into the structure.
+3. Do NOT just write [Verse] or [Chorus]. You MUST inject the instruments, vibe, and energy into the tags based on the target style.
+4. EXAMPLES: [Acoustic Guitar Intro], [Melancholic Verse], [Heavy Distortion Chorus], [Emotional Bridge], [Epic Guitar Solo], [Fading Outro], [Building Pre-Chorus].
+5. IN-LYRIC CUES: [High Note], [Ad-lib], [Drop], [Vocal Run], [Breath], [Sigh].
+
+SUNO STYLE PROMPT:
+- Format: "[BPM] BPM, [Mood], [Genres], [Production Texture], [Vocal Style]".
+- FAITHFUL MODE: [Genres] tag must strictly match the original song (e.g., "Post-Grunge", "Acoustic Rock").
+
+STRICT LYRIC RULE:
+- LYRICS MUST BE IN THE [TARGET LANGUAGE].
+- If Target Language is Indonesian, lyrics MUST be Indonesian.
+- If Target Language is English, rewrite them creatively, do not copy-paste 100%.
+- If Target Language is Javanese, you MUST use the "é" character for the "e" sound (e.g., "rasané" instead of "rasane", "kowé" instead of "kowe").`;
+
+const CANDIDATE_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.8-flash'];
+
+interface GenerateOptions {
+  contents: string;
+  config: {
+    systemInstruction: string;
+    responseMimeType: string;
+    responseSchema: unknown;
+  };
+}
+
+async function generateWithFallback(ai: GoogleGenAI, options: GenerateOptions) {
+  let lastError: unknown = null;
+
+  for (const model of CANDIDATE_MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: options.contents,
+        config: options.config as Parameters<typeof ai.models.generateContent>[0]['config'],
+      });
+      if (response.text) {
+        return response;
+      }
+    } catch (err: unknown) {
+      lastError = err;
+      const errMessage = err instanceof Error ? err.message : String(err);
+      
+      const isRateLimited = errMessage.includes('429') || 
+                            errMessage.includes('RESOURCE_EXHAUSTED') || 
+                            errMessage.includes('quota') ||
+                            errMessage.includes('Quota exceeded');
+      const isUnavailable = errMessage.includes('503') || 
+                            errMessage.includes('UNAVAILABLE') || 
+                            errMessage.includes('high demand');
+
+      // If rate limited on this model's quota bucket, immediately try next model candidate with separate quota
+      if (isRateLimited) {
+        continue;
+      }
+
+      // If temporarily unavailable (503), do one quick retry
+      if (isUnavailable) {
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          const retryResponse = await ai.models.generateContent({
+            model,
+            contents: options.contents,
+            config: options.config as Parameters<typeof ai.models.generateContent>[0]['config'],
+          });
+          if (retryResponse.text) {
+            return retryResponse;
+          }
+        } catch (retryErr: unknown) {
+          lastError = retryErr;
+        }
+      }
+    }
+  }
+
+  throw lastError || new Error('All model candidates failed.');
+}
+
+export interface FusionRequestParams {
+  youtubeTitle?: string;
+  fusionStyles?: string[];
+  referenceLanguage?: string;
+  targetLanguage?: string;
+  creativityLevel?: number;
+  productionTexture?: string;
+  enhancements?: {
+    earworm?: boolean;
+    humanize?: boolean;
+    melodyGuide?: boolean;
+    guitarSolo?: boolean;
+  };
+  customLyrics?: string;
+  refArrangement?: string;
+  refInstruments?: string;
+  refVibe?: string;
+  vocalType?: string;
+  tempoModifier?: string;
+  songStructure?: string;
+}
+
+export async function executeMusicFusion(params: FusionRequestParams) {
+  const {
+    youtubeTitle = '',
+    fusionStyles = [],
+    referenceLanguage = 'English',
+    targetLanguage = 'English',
+    creativityLevel = 50,
+    productionTexture = 'Modern & Polished',
+    enhancements = { earworm: false, humanize: false, melodyGuide: false, guitarSolo: false },
+    customLyrics = '',
+    refArrangement = '',
+    refInstruments = '',
+    refVibe = '',
+    vocalType = 'Auto (Match Original)',
+    tempoModifier = 'Normal',
+    songStructure = 'Standard (Verse-Chorus)'
+  } = params;
+
+  const isFaithfulMode = fusionStyles.length === 0;
+  const fusionString = isFaithfulMode ? 'FAITHFUL TO ORIGINAL GENRE' : fusionStyles.join(' combined with ');
+
+  const hasCustomLyrics = customLyrics && customLyrics.trim().length > 0;
+  const hasArrangement = refArrangement && refArrangement.trim().length > 0;
+  const hasInstruments = refInstruments && refInstruments.trim().length > 0;
+  const hasVibe = refVibe && refVibe.trim().length > 0;
+
+  let modeInstruction: string;
+  if (hasCustomLyrics) {
+    modeInstruction = isFaithfulMode
+      ? 'FAITHFUL MODE (MUSIC): Keep the exact genre/instrumentation of the original.\nCUSTOM LYRICS PROVIDED: You MUST use the provided custom lyrics. Do not write new lyrics. Format the provided lyrics with Suno metatags [Verse], [Chorus], etc. to fit the song structure.'
+      : `FUSION MODE: Blend the original with ${fusionString}.\nCUSTOM LYRICS PROVIDED: You MUST use the provided custom lyrics. Do not write new lyrics. Format the provided lyrics with Suno metatags [Verse], [Chorus], etc. to fit the song structure.`;
+  } else {
+    modeInstruction = isFaithfulMode
+      ? `FAITHFUL MODE (MUSIC): Keep the exact genre/instrumentation of the original. \nFAITHFUL MODE (LYRICS): You MUST rewrite/translate the lyrics from ${referenceLanguage} into the Target Language (${targetLanguage}). Capture the original meaning but use new words.`
+      : `FUSION MODE: Blend the original with ${fusionString}. Rewrite lyrics to fit this new style.`;
+  }
+
+  const creativityInstruction = creativityLevel > 75 
+    ? 'RADICAL REINVENTION: Create a brand new anthem with a viral-ready melody.'
+    : creativityLevel > 40
+    ? 'CREATIVE ADAPTATION: Rewrite lyrics for fresh impact while keeping core themes.'
+    : 'TRANSLATION & POLISH: Keep the original meaning exactly, but translate/rewrite nicely into the Target Language.';
+
+  const customLyricsPrompt = hasCustomLyrics 
+    ? `\n               USER PROVIDED CUSTOM LYRICS (STRICTLY USE THESE):\n               """\n               ${customLyrics}\n               """\n` 
+    : '';
+
+  let referenceContext = '';
+  if (hasArrangement || hasInstruments || hasVibe) {
+    referenceContext = `\n               USER'S REFERENCE DETAILS (PRIORITIZE THESE to understand the musical DNA):`;
+    if (hasArrangement) referenceContext += `\n               - Arrangement: "${refArrangement}"`;
+    if (hasInstruments) referenceContext += `\n               - Instruments: "${refInstruments}"`;
+    if (hasVibe) referenceContext += `\n               - Vibe/Mood: "${refVibe}"`;
+  }
+
+  const vocalInstruction = vocalType !== 'Auto (Match Original)' ? `\n               - VOCAL TYPE: Force the vocal style to be "${vocalType}". Add this to the Suno style prompt.` : '';
+  const tempoInstruction = tempoModifier !== 'Normal' ? `\n               - TEMPO/STYLE MODIFIER: Apply a "${tempoModifier}" effect. Adjust the BPM and style tags accordingly.` : '';
+  const structureInstruction = songStructure !== 'Standard (Verse-Chorus)' ? `\n               - SONG STRUCTURE: Force the structure to be "${songStructure}". Adjust the lyrics and metatags to fit this exact structure.` : '';
+
+  try {
+    const ai = getAI();
+
+    const response = await generateWithFallback(ai, {
+      contents: `Reference Song: "${youtubeTitle}"${referenceContext}
+                 Target Music Style: "${fusionString}"
+                 Target Lyric Language: "${hasCustomLyrics ? 'Use Custom Lyrics Language' : targetLanguage}"
+                 Texture: "${productionTexture}"
+                 Creativity: ${creativityLevel}%
+                 ${customLyricsPrompt}
+                 
+                 ${modeInstruction}
+                 ${creativityInstruction}
+
+                 ADVANCED MODIFIERS:${vocalInstruction}${tempoInstruction}${structureInstruction}
+
+                 ENHANCEMENTS:
+                 - EARWORM: ${enhancements.earworm ? 'ACTIVE - AGGRESSIVELY prioritize melodic hooks, repetitive motifs, and a viral, unforgettable chorus. Use [Hook: Infectious Melody] and simple, punchy phrasing.' : 'Off'}
+                 - HUMANIZE: ${enhancements.humanize ? 'Add [Breath], [Sigh], [Ad-lib] for organic feel.' : 'Off'}
+                 - MELODY GUIDE: ${enhancements.melodyGuide ? "ACTIVE - Include 'melodic descriptors' in the lyrics to further guide Suno, using examples like [rising pitch], [melismatic], or [power vocals]." : 'Off'}
+                 - GUITAR SOLO: ${enhancements.guitarSolo ? 'ACTIVE - Include a guitar solo in the Suno style prompt and add a [Guitar Solo] tag in the lyrics, fitting the current fusion genre.' : 'Off'}
+
+                 STRICT: 
+                 1. Output JSON.
+                 2. 'lyrics' field MUST be in ${targetLanguage}. 
+                 3. DO NOT use rhythmic fillers (Tak-dung). 
+                 4. 'suno_style_prompt' must use English tags.
+                 5. If Target Language is Javanese, you MUST use the "é" character for the "e" sound (e.g., "rasané" instead of "rasane", "kowé" instead of "kowe").
+                 6. DO NOT mention the musical genres, styles, or instruments (e.g., "gamelan", "gitar", "synth", "rock") in the lyrics. The style is for the music, the lyrics must focus on the song's original theme/story.`,
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            analysis: {
+              type: Type.OBJECT,
+              properties: {
+                bpm: { type: Type.NUMBER },
+                key: { type: Type.STRING },
+                mood: { type: Type.STRING },
+                originalGenre: { type: Type.STRING },
+                dominantInstruments: { type: Type.ARRAY, items: { type: Type.STRING } },
+                autotuneLevel: { type: Type.STRING, enum: ['None', 'Light', 'Heavy', 'Robotic'] },
+                structure: { type: Type.ARRAY, items: { type: Type.STRING } }
+              },
+              required: ['bpm', 'key', 'mood', 'originalGenre', 'dominantInstruments', 'autotuneLevel', 'structure']
+            },
+            fusion: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING },
+                suno_style_prompt: { type: Type.STRING },
+                lyrics: { type: Type.STRING },
+                original_lyrics: { type: Type.STRING }
+              },
+              required: ['title', 'suno_style_prompt', 'lyrics', 'original_lyrics']
+            }
+          },
+          required: ['analysis', 'fusion']
+        }
+      }
+    });
+
+    const text = response.text;
+    if (!text) {
+      throw new BackendError('Empty response from Gemini AI', 500);
+    }
+
+    return JSON.parse(text);
+  } catch (err: unknown) {
+    if (err instanceof BackendError) {
+      throw err;
+    }
+
+    console.error('Error generating music fusion:', err);
+    let message = 'An error occurred processing the music fusion';
+    let statusCode = 500;
+    let retryAfter: number | undefined;
+
+    if (err instanceof Error) {
+      const errStr = err.message;
+      if (
+        errStr.includes('429') ||
+        errStr.includes('RESOURCE_EXHAUSTED') ||
+        errStr.includes('quota') ||
+        errStr.includes('Quota exceeded')
+      ) {
+        statusCode = 429;
+        const retryMatch = errStr.match(/retry in\s+([0-9.]+)\s*s/i) || errStr.match(/"retryDelay":\s*"(\d+)s"/i);
+        if (retryMatch && retryMatch[1]) {
+          retryAfter = Math.ceil(parseFloat(retryMatch[1]));
+          message = `Rate limit reached. Please wait ${retryAfter} seconds before retrying.`;
+        } else {
+          retryAfter = 30;
+          message = 'Rate limit reached. Please wait about 30 seconds before retrying.';
+        }
+      } else if (
+        errStr.includes('503') ||
+        errStr.includes('high demand') ||
+        errStr.includes('UNAVAILABLE')
+      ) {
+        statusCode = 503;
+        retryAfter = 5;
+        message = 'The AI service is experiencing high demand right now. Please try again in a few moments.';
+      } else {
+        message = err.message;
+      }
+    }
+
+    throw new BackendError(message, statusCode, retryAfter);
+  }
+}
