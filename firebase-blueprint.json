@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "SavedPrompt": {
+      "title": "Saved Prompt",
+      "description": "A generated Suno AI prompt saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who saved the prompt."
+        },
+        "sourceTitle": {
+          "type": "string",
+          "description": "The title of the original YouTube video."
+        },
+        "title": {
+          "type": "string",
+          "description": "The generated song title."
+        },
+        "sunoPrompt": {
+          "type": "string",
+          "description": "The generated Suno AI style prompt."
+        },
+        "lyrics": {
+          "type": "string",
+          "description": "The generated lyrics."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the prompt was saved."
+        }
+      },
+      "required": ["userId", "sourceTitle", "title", "sunoPrompt", "lyrics", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/prompts/{promptId}": {
+      "schema": "SavedPrompt",
+      "description": "Stores all saved prompts."
+    }
+  }
+}

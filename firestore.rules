@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSavedPrompt(data) {
+      return data.keys().hasAll(['userId', 'sourceTitle', 'title', 'sunoPrompt', 'lyrics', 'createdAt']) &&
+             data.keys().size() == 6 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.sourceTitle is string && data.sourceTitle.size() <= 300 &&
+             data.title is string && data.title.size() <= 300 &&
+             data.sunoPrompt is string && data.sunoPrompt.size() <= 5000 &&
+             data.lyrics is string && data.lyrics.size() <= 20000 &&
+             data.createdAt == request.time;
+    }
+
+    match /prompts/{promptId} {
+      // allow reading a single prompt
+      allow get: if isOwner(resource.data.userId);
+      // allow listing prompts
+      allow list: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // create prompt
+      allow create: if isValidId(promptId) && isAuthenticated() && isValidSavedPrompt(incoming());
+      // prompts are immutable
+      allow update: if false; 
+      // allow deleting
+      allow delete: if isValidId(promptId) && isOwner(existing().userId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Remix: Remix: VibeFusion AI - Suno Producer",
+  "description": "An expert AI music producer that analyzes YouTube tracks and fuses them with new genres to generate optimized Suno AI prompts and lyrics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
