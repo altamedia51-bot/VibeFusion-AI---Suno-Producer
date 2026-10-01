@@ -62,7 +62,9 @@ export async function processMusicFusion(
   vocalType: string,
   tempoModifier: string,
   songStructure: string,
-  overrideApiKey?: string
+  overrideApiKey?: string,
+  lockOriginalInstruments?: boolean,
+  lyricStyle?: string
 ): Promise<GenerationResult> {
   const activeKey = (overrideApiKey && overrideApiKey.trim()) || getStoredApiKey();
 
@@ -81,6 +83,8 @@ export async function processMusicFusion(
       apiKey: activeKey || undefined,
       youtubeTitle,
       fusionStyles,
+      lockOriginalInstruments,
+      lyricStyle,
       referenceLanguage,
       targetLanguage,
       creativityLevel,

@@ -59,12 +59,14 @@ CORE RESPONSIBILITY:
 2. LYRICISM: You MUST write lyrics in the requested [Target Language]. Do NOT just copy the original lyrics verbatim. You must adapt, translate, or rewrite them to fit the melody while using the target language.
 
 ANALYSIS PHASE:
-- Identify the ORIGINAL GENRE of the reference song accurately.
-- Determine BPM, Key, and Mood.
+- Identify the TRUE ORIGINAL GENRE and AUTHENTIC MASTER TEMPO (BPM) of the reference song.
+- CRITICAL: Always analyze the ORIGINAL STUDIO ALBUM / OFFICIAL BALLAD / CHILL VERSION, NOT dance remixes, Deep House edits, EDM versions, or TikTok sped-up/club remixes. If a song is an intimate chill ballad (like DA TI - Take Me There), determine its true relaxed BPM (~95-100 BPM) and genre (Dreamy Indie Pop / Ambient Chillout), NOT Deep House 124 BPM.
+- Determine the true original BPM, Key, and Mood accurately.
 
 MODE SELECTION:
 1. FUSION MODE (Styles provided): Blend original DNA with new styles.
-2. FAITHFUL MODE (No styles): Keep the musical genre/vibe exactly like the original, BUT write NEW/ADAPTED lyrics in the Target Language.
+2. FAITHFUL MODE (No styles or lockOriginalInstruments): Keep the musical genre, instruments, and vibe exactly like the original, BUT write NEW/ADAPTED lyrics in the Target Language.
+3. STRICT ORIGINAL INSTRUMENTS LOCK (FAITHFUL 100%): When lockOriginalInstruments is enabled, you MUST guarantee 100% fidelity to the original reference track's acoustic/electronic instrumentation, tempo (BPM), and sonic DNA. Absolutely do NOT inject any foreign dance beats, EDM drops, or unrelated genre tags (such as Deep House, 124 BPM, or Club Electronic). Replicate the reference song's authentic instrumentation faithfully in the Suno Style Prompt and metatags.
 
 MELODY & CATCHINESS BLUEPRINT:
 1. RHYTHM: Focus on emotive delivery. Do NOT use artificial fillers like "Tak-dung" or "Boom-bap".
@@ -88,7 +90,20 @@ STRICT LYRIC RULE:
 - LYRICS MUST BE IN THE [TARGET LANGUAGE].
 - If Target Language is Indonesian, lyrics MUST be Indonesian.
 - If Target Language is English, rewrite them creatively, do not copy-paste 100%.
-- If Target Language is Javanese, you MUST use the "é" character for the "e" sound (e.g., "rasané" instead of "rasane", "kowé" instead of "kowe").`;
+- If Target Language is Javanese, you MUST use the "é" character for the "e" sound (e.g., "rasané" instead of "rasane", "kowé" instead of "kowe").
+
+LYRIC TONE & STYLE RULES:
+- If Lyric Style is 'Casual Pop (Conversational & Direct)' (DEFAULT / RECOMMENDED):
+  Write lyrics in natural, everyday conversational language. Direct, relatable, honest, and to the point.
+  ABSOLUTELY DO NOT use pretentious poetry, archaic words, or complex literary metaphors (e.g. avoid abstract poetic tropes like "paper sins", "silver haze", "fragile heart forever thine").
+  Instead, use words real people actually say when talking to someone: "I'm staring at my phone", "I don't wanna do this alone", "Just take me there tonight".
+  Lines must be clear, conversational, punchy, and effortless to sing.
+- If Lyric Style is 'Poetic & Cinematic (Visual & Metaphorical)':
+  Use rich literary imagery, symbolic metaphors, visual depth, and evocative poetic cadence.
+- If Lyric Style is 'Raw & Emotional (Vulnerable Confession)':
+  Intimate, diary-like confessions, intense emotional vulnerability, unvarnished honesty.
+- If Lyric Style is 'Punchy & Anthemic (Catchy Rhymes)':
+  High energy, rhythmic wordplay, singalong rhymes, and anthemic chants.`;
 
 const CANDIDATE_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.8-flash'];
 
@@ -157,6 +172,8 @@ export interface FusionRequestParams {
   apiKey?: string;
   youtubeTitle?: string;
   fusionStyles?: string[];
+  lockOriginalInstruments?: boolean;
+  lyricStyle?: string;
   referenceLanguage?: string;
   targetLanguage?: string;
   creativityLevel?: number;
@@ -182,6 +199,8 @@ export async function executeMusicFusion(params: FusionRequestParams) {
     apiKey,
     youtubeTitle = '',
     fusionStyles = [],
+    lockOriginalInstruments = false,
+    lyricStyle = 'Casual Pop (Conversational & Direct)',
     referenceLanguage = 'English',
     targetLanguage = 'English',
     creativityLevel = 50,
@@ -196,8 +215,9 @@ export async function executeMusicFusion(params: FusionRequestParams) {
     songStructure = 'Standard (Verse-Chorus)'
   } = params;
 
-  const isFaithfulMode = fusionStyles.length === 0;
-  const fusionString = isFaithfulMode ? 'FAITHFUL TO ORIGINAL GENRE' : fusionStyles.join(' combined with ');
+  const isFaithfulMode = lockOriginalInstruments || fusionStyles.length === 0;
+  const effectiveFusionStyles = lockOriginalInstruments ? [] : fusionStyles;
+  const fusionString = isFaithfulMode ? 'FAITHFUL TO ORIGINAL GENRE' : effectiveFusionStyles.join(' combined with ');
 
   const hasCustomLyrics = customLyrics && customLyrics.trim().length > 0;
   const hasArrangement = refArrangement && refArrangement.trim().length > 0;
@@ -205,7 +225,17 @@ export async function executeMusicFusion(params: FusionRequestParams) {
   const hasVibe = refVibe && refVibe.trim().length > 0;
 
   let modeInstruction: string;
-  if (hasCustomLyrics) {
+  if (lockOriginalInstruments) {
+    modeInstruction = hasCustomLyrics
+      ? `STRICT FAITHFUL MODE (LOCK ORIGINAL INSTRUMENTS 100%): 
+- You MUST replicate the exact instrumentation, authentic tempo/BPM, and musical genre of the original song "${youtubeTitle}".
+- Absolutely NO foreign genre blends (no random electronic EDM/club beats unless the original has them).
+- CUSTOM LYRICS PROVIDED: You MUST use the provided custom lyrics formatted with Suno metatags that match the original song's true instruments.`
+      : `STRICT FAITHFUL MODE (LOCK ORIGINAL INSTRUMENTS 100%):
+- You MUST replicate the exact instrumentation, authentic tempo/BPM, and musical genre of the original song "${youtubeTitle}".
+- Absolutely NO foreign genre blends (no random electronic EDM/club beats unless the original has them).
+- Translate/rewrite the lyrics into the Target Language (${targetLanguage}) while preserving the emotional tone and melodic phrasing of the original track.`;
+  } else if (hasCustomLyrics) {
     modeInstruction = isFaithfulMode
       ? 'FAITHFUL MODE (MUSIC): Keep the exact genre/instrumentation of the original.\nCUSTOM LYRICS PROVIDED: You MUST use the provided custom lyrics. Do not write new lyrics. Format the provided lyrics with Suno metatags [Verse], [Chorus], etc. to fit the song structure.'
       : `FUSION MODE: Blend the original with ${fusionString}.\nCUSTOM LYRICS PROVIDED: You MUST use the provided custom lyrics. Do not write new lyrics. Format the provided lyrics with Suno metatags [Verse], [Chorus], etc. to fit the song structure.`;
@@ -236,6 +266,27 @@ export async function executeMusicFusion(params: FusionRequestParams) {
   const vocalInstruction = vocalType !== 'Auto (Match Original)' ? `\n               - VOCAL TYPE: Force the vocal style to be "${vocalType}". Add this to the Suno style prompt.` : '';
   const tempoInstruction = tempoModifier !== 'Normal' ? `\n               - TEMPO/STYLE MODIFIER: Apply a "${tempoModifier}" effect. Adjust the BPM and style tags accordingly.` : '';
   const structureInstruction = songStructure !== 'Standard (Verse-Chorus)' ? `\n               - SONG STRUCTURE: Force the structure to be "${songStructure}". Adjust the lyrics and metatags to fit this exact structure.` : '';
+  const lockInstruction = lockOriginalInstruments
+    ? `\n               *** MANDATORY INSTRUMENTATION LOCK (FAITHFUL 100%) ***:
+               - The user has locked original instruments. You MUST replicate the exact real-world instrumentation, tempo/BPM, and sonic aesthetic of "${youtubeTitle}".
+               - Do NOT add foreign EDM club beats or unrelated genres. 
+               - If "${youtubeTitle}" is an intimate ambient/indie ballad with soft synth pads and reverb guitars, the 'suno_style_prompt' MUST strictly reflect those exact instruments and tempo.
+               - All metatags in lyrics must only reference the original instruments.`
+    : '';
+
+  const lyricStyleInstruction = lyricStyle.includes('Poetic')
+    ? `\n               - LYRIC TONE & STYLE: POETIC & CINEMATIC (Literary Diction).
+                 * Use rich visual metaphors, evocative poetic imagery, and artistic depth.`
+    : lyricStyle.includes('Raw')
+    ? `\n               - LYRIC TONE & STYLE: RAW & EMOTIONAL (Vulnerable Confession).
+                 * Intimate diary-like confessions, emotional vulnerability, unvarnished honesty.`
+    : lyricStyle.includes('Punchy')
+    ? `\n               - LYRIC TONE & STYLE: PUNCHY & ANTHEMIC (Catchy Rhymes).
+                 * High-energy rhymes, snappy phrasing, and memorable chantable hooks.`
+    : `\n               - LYRIC TONE & STYLE: CASUAL POP (CONVERSATIONAL & TO THE POINT).
+                 * CRITICAL REQUIREMENT: Use natural everyday speech, conversational phrasing, and direct, relatable pop lyrics.
+                 * ABSOLUTELY AVOID heavy archaic poetry, pretentious metaphors, or abstract literary symbolism (NO "paper sins", "silver haze", "fragile heart forever thine").
+                 * Write lyrics the way a modern pop songwriter writes: honest, direct, conversational, and instantly catchy—like talking directly to someone from the heart.`;
 
   try {
     const ai = getAI(apiKey);
@@ -244,11 +295,14 @@ export async function executeMusicFusion(params: FusionRequestParams) {
       contents: `Reference Song: "${youtubeTitle}"${referenceContext}
                  Target Music Style: "${fusionString}"
                  Target Lyric Language: "${hasCustomLyrics ? 'Use Custom Lyrics Language' : targetLanguage}"
+                 Lyric Style Directive: "${lyricStyle}"
                  Texture: "${productionTexture}"
                  Creativity: ${creativityLevel}%
                  ${customLyricsPrompt}
                  
                  ${modeInstruction}
+                 ${lockInstruction}
+                 ${lyricStyleInstruction}
                  ${creativityInstruction}
 
                  ADVANCED MODIFIERS:${vocalInstruction}${tempoInstruction}${structureInstruction}

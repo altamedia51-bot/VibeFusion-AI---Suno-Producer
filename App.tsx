@@ -39,6 +39,37 @@ const VOCAL_TYPES = ['Auto (Match Original)', 'Male', 'Female', 'Duet (Male & Fe
 const TEMPO_MODIFIERS = ['Normal', 'Sped Up (Nightcore)', 'Slowed + Reverb', 'Double Time', 'Half Time'];
 const SONG_STRUCTURES = ['Standard (Verse-Chorus)', 'Short & Punchy (TikTok)', 'Epic / Long (Progressive)', 'Direct to Chorus'];
 
+const LYRIC_STYLES = [
+  {
+    id: 'Casual Pop (Conversational & Direct)',
+    label: 'Pop Kasual & To The Point',
+    badge: 'Rekomendasi Pop',
+    shortDesc: 'Bahasa santai percakapan sehari-hari, lugas, jujur, tanpa kiasan sastra rumit.',
+    example: '"I call your phone, you don\'t pick up... So take me there tonight"'
+  },
+  {
+    id: 'Poetic & Cinematic (Visual & Metaphorical)',
+    label: 'Puitis & Sinematik',
+    badge: 'Artistik / Sastra',
+    shortDesc: 'Diksi sastra, metafora visual mendalam, puitis, dan perumpamaan artistik.',
+    example: '"Walking through the silver haze... Make this fragile heart forever thine"'
+  },
+  {
+    id: 'Raw & Emotional (Vulnerable Confession)',
+    label: 'Curahan Hati (Raw Emotion)',
+    badge: 'Mendalam & Intim',
+    shortDesc: 'Jujur apa adanya, rapuh, curahan hati personal yang menyentuh.',
+    example: '"I\'m breaking down inside this room... I\'ve never been this scared before"'
+  },
+  {
+    id: 'Punchy & Anthemic (Catchy Rhymes)',
+    label: 'Punchy & Berenergi',
+    badge: 'Viral Singalong',
+    shortDesc: 'Rima lincah, berenergi, kata-kata tajam, dan chant seru untuk dinyanyikan.',
+    example: '"Hands up, turn it loud, never look back, we run this town tonight"'
+  }
+];
+
 function getYouTubeVideoId(url: string) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url.match(regExp);
@@ -82,6 +113,7 @@ export default function App() {
   const [refInstruments, setRefInstruments] = useState('');
   const [refVibe, setRefVibe] = useState('');
   const [customLyrics, setCustomLyrics] = useState('');
+  const [lyricStyle, setLyricStyle] = useState('Casual Pop (Conversational & Direct)');
   const [fusionStyles, setFusionStyles] = useState<string[]>([]);
   const [referenceLanguage, setReferenceLanguage] = useState('English');
   const [targetLanguage, setTargetLanguage] = useState('Indonesian');
@@ -97,6 +129,7 @@ export default function App() {
   const [melodyGuide, setMelodyGuide] = useState(false);
   const [guitarSolo, setGuitarSolo] = useState(false);
   const [goldenRatio, setGoldenRatio] = useState(false);
+  const [lockOriginalInstruments, setLockOriginalInstruments] = useState(true);
 
   const [status, setStatus] = useState<AppStatus>(AppStatus.IDLE);
   const [result, setResult] = useState<GenerationResult | null>(null);
@@ -128,6 +161,9 @@ export default function App() {
   }, [retryCountdown]);
 
   const toggleFusion = (preset: string) => {
+    if (lockOriginalInstruments) {
+      setLockOriginalInstruments(false);
+    }
     setFusionStyles(prev => {
       if (prev.includes(preset)) {
         return prev.filter(p => p !== preset);
@@ -153,9 +189,11 @@ export default function App() {
       const meta = await getYoutubeMetadata(url);
       setStatus(AppStatus.ANALYZING);
       
+      const effectiveStyles = lockOriginalInstruments ? [] : fusionStyles;
+
       const data = await processMusicFusion(
         meta.title, 
-        fusionStyles, 
+        effectiveStyles, 
         referenceLanguage,
         targetLanguage,
         creativity,
@@ -167,7 +205,10 @@ export default function App() {
         refVibe,
         vocalType,
         tempoModifier,
-        songStructure
+        songStructure,
+        undefined,
+        lockOriginalInstruments,
+        lyricStyle
       );
       
       setResult({
@@ -261,7 +302,14 @@ export default function App() {
           <form onSubmit={handleGenerate} className="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-8 relative">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-4 mb-2">
               <h2 className="font-display text-lg font-medium text-zinc-100">Configuration</h2>
-              {fusionStyles.length === 0 ? (
+              {lockOriginalInstruments ? (
+                <span className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/20 border border-amber-500/40 rounded-md text-[10px] font-bold text-amber-300 uppercase tracking-widest shadow-sm">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  Faithful 100% (Locked)
+                </span>
+              ) : fusionStyles.length === 0 ? (
                 <span className="flex items-center gap-2 px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded-md text-[10px] font-medium text-zinc-400 uppercase tracking-widest">
                   Faithful Mode
                 </span>
@@ -282,6 +330,62 @@ export default function App() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
               />
+            </div>
+
+            {/* Dedicated Switch: Kunci Instrumen Asli (Faithful 100%) */}
+            <div className={`p-4 rounded-xl border transition-all ${
+              lockOriginalInstruments 
+                ? 'bg-amber-950/20 border-amber-500/40 ring-1 ring-amber-500/20' 
+                : 'bg-zinc-900/40 border-zinc-800/80 hover:border-zinc-700/80'
+            }`}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className={`p-2 rounded-lg mt-0.5 shrink-0 ${
+                    lockOriginalInstruments ? 'bg-amber-500/20 text-amber-300' : 'bg-zinc-800 text-zinc-400'
+                  }`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-semibold text-zinc-200">
+                        Kunci Instrumen Asli (Faithful 100%)
+                      </span>
+                      {lockOriginalInstruments ? (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 uppercase tracking-wider">
+                          Aktif
+                        </span>
+                      ) : (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 uppercase tracking-wider">
+                          Mati
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
+                      {lockOriginalInstruments 
+                        ? 'Menjaga 100% instrumen, tempo & genre asli referensi YouTube. Tidak akan tercampur genre luar.' 
+                        : 'Klik untuk mengunci total instrumen & tempo asli YouTube tanpa tercampur genre luar.'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLockOriginalInstruments(!lockOriginalInstruments)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    lockOriginalInstruments ? 'bg-amber-500' : 'bg-zinc-800'
+                  }`}
+                  role="switch"
+                  aria-checked={lockOriginalInstruments}
+                  title="Tombol Sakelar Kunci Instrumen Asli"
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                      lockOriginalInstruments ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -334,6 +438,65 @@ export default function App() {
                 value={customLyrics}
                 onChange={(e) => setCustomLyrics(e.target.value)}
               />
+            </div>
+
+            {/* Lyric Tone & Style Controller */}
+            <div className="space-y-3 pt-3 border-t border-zinc-800/50">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                  Gaya Bahasa Lirik (Lyric Tone)
+                </label>
+                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800/50 px-2 py-0.5 rounded-full">
+                  {lyricStyle.includes('Casual') ? 'Pop Kasual (To The Point)' : lyricStyle.includes('Poetic') ? 'Puitis & Sastra' : lyricStyle.includes('Raw') ? 'Curahan Hati' : 'Punchy & Berenergi'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {LYRIC_STYLES.map((style) => {
+                  const isSelected = lyricStyle === style.id;
+                  return (
+                    <button
+                      key={style.id}
+                      type="button"
+                      onClick={() => setLyricStyle(style.id)}
+                      className={`text-left p-3 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+                        isSelected
+                          ? 'bg-zinc-850 border-emerald-500/60 text-zinc-100 shadow-md ring-1 ring-emerald-500/30'
+                          : 'bg-zinc-900/40 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850/50 hover:border-zinc-700/80 hover:text-zinc-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-400 ring-2 ring-emerald-400/30' : 'bg-zinc-600'}`} />
+                          <span className={`text-xs font-semibold tracking-tight ${isSelected ? 'text-white' : 'text-zinc-300'}`}>
+                            {style.label}
+                          </span>
+                        </div>
+                        <span
+                          className={`text-[9px] px-1.5 py-0.5 rounded font-bold tracking-wider uppercase whitespace-nowrap ${
+                            isSelected
+                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                              : 'bg-zinc-800/60 text-zinc-500'
+                          }`}
+                        >
+                          {style.badge}
+                        </span>
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-zinc-400 line-clamp-2">
+                        {style.shortDesc}
+                      </p>
+                      <div className={`mt-2 pt-1.5 border-t text-[10px] italic font-mono truncate ${
+                        isSelected ? 'border-zinc-700/80 text-zinc-300' : 'border-zinc-800/60 text-zinc-500'
+                      }`}>
+                        {style.example}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -399,7 +562,14 @@ export default function App() {
             <div className="space-y-3 pt-4 border-t border-zinc-800/50">
               <label className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">Active Fusion Slots</label>
               <div className="flex gap-2 h-10">
-                {fusionStyles.length === 0 ? (
+                {lockOriginalInstruments ? (
+                  <div className="flex-1 rounded-md bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-[10px] font-bold text-amber-300 uppercase tracking-widest gap-2">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    Original Instruments Locked (100% Faithful)
+                  </div>
+                ) : fusionStyles.length === 0 ? (
                   <div className="flex-1 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[10px] font-medium text-zinc-500 uppercase tracking-widest">
                     Original Sound
                   </div>
@@ -449,11 +619,28 @@ export default function App() {
             <div className="space-y-2.5 pt-4">
               <div className="flex justify-between items-center mb-2">
                 <label className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">Available Fusion Styles</label>
-                {fusionStyles.length > 0 && (
+                {fusionStyles.length > 0 && !lockOriginalInstruments && (
                   <button type="button" onClick={() => setFusionStyles([])} className="text-[10px] font-bold text-zinc-400 uppercase hover:text-zinc-100 transition-colors">Clear</button>
                 )}
               </div>
-              <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+              {lockOriginalInstruments && (
+                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-300 text-xs flex items-center justify-between gap-3 mb-2">
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <svg className="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>Instrumen asli terkunci 100%. Pilihan genre di bawah dinonaktifkan.</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLockOriginalInstruments(false)}
+                    className="text-[10px] font-bold text-zinc-100 bg-amber-500/20 hover:bg-amber-500/30 px-2.5 py-1 rounded border border-amber-500/40 uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    Buka Kunci
+                  </button>
+                </div>
+              )}
+              <div className={`flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-2 custom-scrollbar transition-opacity ${lockOriginalInstruments ? 'opacity-40 pointer-events-none' : ''}`}>
                 {FUSION_PRESETS.map(preset => {
                   const selectionIndex = fusionStyles.indexOf(preset);
                   const isActive = selectionIndex !== -1;
