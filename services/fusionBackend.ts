@@ -94,10 +94,16 @@ STRICT LYRIC RULE:
 
 LYRIC TONE & STYLE RULES:
 - If Lyric Style is 'Casual Pop (Conversational & Direct)' (DEFAULT / RECOMMENDED):
-  Write lyrics in natural, everyday conversational language. Direct, relatable, honest, and to the point.
-  ABSOLUTELY DO NOT use pretentious poetry, archaic words, or complex literary metaphors (e.g. avoid abstract poetic tropes like "paper sins", "silver haze", "fragile heart forever thine").
-  Instead, use words real people actually say when talking to someone: "I'm staring at my phone", "I don't wanna do this alone", "Just take me there tonight".
-  Lines must be clear, conversational, punchy, and effortless to sing.
+  * ZERO POETRY / ZERO LITERARY ORNAMENTS:
+    - Absolutely NO poetic metaphors, flowery symbols, or personifications (NEVER write lines like "where the stars are wide awake", "the wind is whispering", "dancing shadows", "chasing echoes", "paper sins", or "rhythm of the cold concrete").
+    - Speak PLAINLY, CLEARLY, and DIRECTLY like two people having an honest, natural conversation in real life.
+    - Instead of poetic fluff like "where the stars are wide awake", say plain things like "somewhere far away from here" or "anywhere you wanna go".
+    - Instead of "chasing the night", say "let's just get out of this town".
+    - Instead of "our souls collide", say "I just really wanna be with you".
+    - Use everyday casual pop words: simple, honest, conversational, and effortless to understand on first listen.
+  * GROUNDED & LOGICAL: Every single sentence must sound like something a real person would actually say out loud without sounding theatrical or like a poetry book.
+  * THEMATIC DIVERSITY (NO CLICHÉS): DO NOT fixate on cliché tropes like "phone", "calling on the phone", or "staring at a screen". Keep story themes rich, varied, and inspired by the song's true narrative—whether it's driving through late-night streets, sharing a quiet moment, longing for escape, talking face-to-face, or making memories together.
+  * Lines must be clear, conversational, punchy, and effortless to sing.
 - If Lyric Style is 'Poetic & Cinematic (Visual & Metaphorical)':
   Use rich literary imagery, symbolic metaphors, visual depth, and evocative poetic cadence.
 - If Lyric Style is 'Raw & Emotional (Vulnerable Confession)':
@@ -284,9 +290,15 @@ export async function executeMusicFusion(params: FusionRequestParams) {
     ? `\n               - LYRIC TONE & STYLE: PUNCHY & ANTHEMIC (Catchy Rhymes).
                  * High-energy rhymes, snappy phrasing, and memorable chantable hooks.`
     : `\n               - LYRIC TONE & STYLE: CASUAL POP (CONVERSATIONAL & TO THE POINT).
-                 * CRITICAL REQUIREMENT: Use natural everyday speech, conversational phrasing, and direct, relatable pop lyrics.
-                 * ABSOLUTELY AVOID heavy archaic poetry, pretentious metaphors, or abstract literary symbolism (NO "paper sins", "silver haze", "fragile heart forever thine").
-                 * Write lyrics the way a modern pop songwriter writes: honest, direct, conversational, and instantly catchy—like talking directly to someone from the heart.`;
+                 * ZERO POETRY / ZERO FLOWERY WORDS (STRICT RULE):
+                   - Absolutely NO poetic metaphors or personifications (NEVER write "where the stars are wide awake", "wind whispering", "dancing shadows", "souls collide").
+                   - Speak 100% PLAINLY, DIRECTLY, and HONESTLY like a real conversation between two people.
+                   - Say "Take me somewhere far away from here" instead of "Take me where the stars awake".
+                   - Say "I just wanna be with you tonight" instead of "Our souls collide in the dark".
+                   - Say "Let's leave this town" instead of "Chasing the horizon".
+                 * GROUNDED & LOGICAL: No awkward phrasing (NO "rhythm of the cold concrete" or "counting shadows in a maze"). Only natural, clear, effortless spoken words.
+                 * THEMATIC DIVERSITY: Do not repeat cliché tropes (no "phone", "calling someone", or "screen").
+                 * Write lyrics the way a modern radio pop artist writes: simple, catchy, direct, and emotionally honest.`;
 
   try {
     const ai = getAI(apiKey);

@@ -45,7 +45,7 @@ const LYRIC_STYLES = [
     label: 'Pop Kasual & To The Point',
     badge: 'Rekomendasi Pop',
     shortDesc: 'Bahasa santai percakapan sehari-hari, lugas, jujur, tanpa kiasan sastra rumit.',
-    example: '"I call your phone, you don\'t pick up... So take me there tonight"'
+    example: '"I just wanna get away with you... Take me somewhere far from here"'
   },
   {
     id: 'Poetic & Cinematic (Visual & Metaphorical)',
