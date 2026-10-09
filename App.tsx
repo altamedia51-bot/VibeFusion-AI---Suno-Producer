@@ -39,11 +39,13 @@ const VOCAL_TYPES = ['Auto (Match Original)', 'Male', 'Female', 'Duet (Male & Fe
 const TEMPO_MODIFIERS = ['Normal', 'Sped Up (Nightcore)', 'Slowed + Reverb', 'Double Time', 'Half Time'];
 const SONG_STRUCTURES = ['Standard (Verse-Chorus)', 'Short & Punchy (TikTok)', 'Epic / Long (Progressive)', 'Direct to Chorus'];
 
+const AUTO_LYRIC_STYLE_ID = 'Auto (Match Original Artist & Song DNA)';
+
 const LYRIC_STYLES = [
   {
     id: 'Casual Pop (Conversational & Direct)',
     label: 'Pop Kasual & To The Point',
-    badge: 'Rekomendasi Pop',
+    badge: 'Santai & Lugas',
     shortDesc: 'Bahasa santai percakapan sehari-hari, lugas, jujur, tanpa kiasan sastra rumit.',
     example: '"I just wanna get away with you... Take me somewhere far from here"'
   },
@@ -113,7 +115,7 @@ export default function App() {
   const [refInstruments, setRefInstruments] = useState('');
   const [refVibe, setRefVibe] = useState('');
   const [customLyrics, setCustomLyrics] = useState('');
-  const [lyricStyle, setLyricStyle] = useState('Casual Pop (Conversational & Direct)');
+  const [lyricStyle, setLyricStyle] = useState(AUTO_LYRIC_STYLE_ID);
   const [fusionStyles, setFusionStyles] = useState<string[]>([]);
   const [referenceLanguage, setReferenceLanguage] = useState('English');
   const [targetLanguage, setTargetLanguage] = useState('Indonesian');
@@ -449,8 +451,68 @@ export default function App() {
                   </svg>
                   Gaya Bahasa Lirik (Lyric Tone)
                 </label>
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800/50 px-2 py-0.5 rounded-full">
-                  {lyricStyle.includes('Casual') ? 'Pop Kasual (To The Point)' : lyricStyle.includes('Poetic') ? 'Puitis & Sastra' : lyricStyle.includes('Raw') ? 'Curahan Hati' : 'Punchy & Berenergi'}
+                {lyricStyle === AUTO_LYRIC_STYLE_ID ? (
+                  <span className="text-[10px] font-bold text-sky-400 bg-sky-950/70 border border-sky-800/50 px-2 py-0.5 rounded-full flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                    Otomatis (Ikuti DNA Asli)
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800/50 px-2 py-0.5 rounded-full">
+                      {lyricStyle.includes('Casual') ? 'Pop Kasual (To The Point)' : lyricStyle.includes('Poetic') ? 'Puitis & Sastra' : lyricStyle.includes('Raw') ? 'Curahan Hati' : 'Punchy & Berenergi'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLyricStyle(AUTO_LYRIC_STYLE_ID)}
+                      className="text-[10px] text-zinc-400 hover:text-sky-400 transition-colors cursor-pointer"
+                      title="Kembalikan ke mode otomatis mengikuti lagu asli"
+                    >
+                      (Reset Otomatis)
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Auto Option Banner */}
+              <button
+                type="button"
+                onClick={() => setLyricStyle(AUTO_LYRIC_STYLE_ID)}
+                className={`w-full text-left p-3 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+                  lyricStyle === AUTO_LYRIC_STYLE_ID
+                    ? 'bg-zinc-850 border-sky-500/60 text-zinc-100 shadow-md ring-1 ring-sky-500/30'
+                    : 'bg-zinc-900/40 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850/50 hover:border-zinc-700/80 hover:text-zinc-300'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${lyricStyle === AUTO_LYRIC_STYLE_ID ? 'bg-sky-400 ring-2 ring-sky-400/30' : 'bg-zinc-600'}`} />
+                    <span className={`text-xs font-semibold tracking-tight ${lyricStyle === AUTO_LYRIC_STYLE_ID ? 'text-white font-bold' : 'text-zinc-300'}`}>
+                      Otomatis — Ikuti Karakter Asli Artis & Genre
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[9px] px-2 py-0.5 rounded font-bold tracking-wider uppercase whitespace-nowrap ${
+                      lyricStyle === AUTO_LYRIC_STYLE_ID
+                        ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                        : 'bg-zinc-800/60 text-zinc-500'
+                    }`}
+                  >
+                    Default Rekomendasi
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-zinc-400">
+                  Mendeteksi identitas musik asli secara cerdas (misal: Alan Walker = Melodic EDM Anthem, Rock = Gritty Rock, dsb.) dan menyesuaikan lirik secara alami tanpa memaksakan genre pop biasa.
+                </p>
+                <div className={`mt-2 pt-1.5 border-t text-[10px] italic font-mono truncate ${
+                  lyricStyle === AUTO_LYRIC_STYLE_ID ? 'border-zinc-700/80 text-sky-300/80' : 'border-zinc-800/60 text-zinc-500'
+                }`}>
+                  "Mempertahankan genre, instrumen khas, vokal, dan tema emosional asli artis"
+                </div>
+              </button>
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[10px] font-medium text-zinc-500">
+                  Atau pilih gaya lirik khusus di bawah (opsional - klik lagi untuk batalkan):
                 </span>
               </div>
 
@@ -461,7 +523,7 @@ export default function App() {
                     <button
                       key={style.id}
                       type="button"
-                      onClick={() => setLyricStyle(style.id)}
+                      onClick={() => setLyricStyle(isSelected ? AUTO_LYRIC_STYLE_ID : style.id)}
                       className={`text-left p-3 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                         isSelected
                           ? 'bg-zinc-850 border-emerald-500/60 text-zinc-100 shadow-md ring-1 ring-emerald-500/30'

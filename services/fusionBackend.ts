@@ -59,14 +59,17 @@ CORE RESPONSIBILITY:
 2. LYRICISM: You MUST write lyrics in the requested [Target Language]. Do NOT just copy the original lyrics verbatim. You must adapt, translate, or rewrite them to fit the melody while using the target language.
 
 ANALYSIS PHASE:
-- Identify the TRUE ORIGINAL GENRE and AUTHENTIC MASTER TEMPO (BPM) of the reference song.
-- CRITICAL: Always analyze the ORIGINAL STUDIO ALBUM / OFFICIAL BALLAD / CHILL VERSION, NOT dance remixes, Deep House edits, EDM versions, or TikTok sped-up/club remixes. If a song is an intimate chill ballad (like DA TI - Take Me There), determine its true relaxed BPM (~95-100 BPM) and genre (Dreamy Indie Pop / Ambient Chillout), NOT Deep House 124 BPM.
+- Identify the TRUE ORIGINAL GENRE, ARTIST SIGNATURE, and AUTHENTIC MASTER TEMPO (BPM) of the reference song.
+- ARTIST & GENRE FIDELITY (DO NOT MISCLASSIFY):
+  * If the reference song is by an electronic/EDM producer or artist (e.g. Alan Walker, Avicii, Martin Garrix, Marshmello, Zedd): You MUST preserve their authentic signature genre (e.g. Melodic EDM, Electro-Pop Anthem, Future Bass), signature saw synth leads, sidechained atmospheric pads, punchy electronic drums, and EDM drops ([Buildup], [Melodic Drop: Signature Saw Synth Hook]). NEVER dumb down Alan Walker or EDM artists into generic bedroom/acoustic pop!
+  * If the reference song is an intimate acoustic or chill ballad (like DA TI - Take Me There): Faithfully preserve its relaxed tempo (~95-100 BPM) and genre (Dreamy Indie Pop / Chillout) without injecting unwanted dance club beats.
+  * Always analyze the authentic official original studio release, never third-party unofficial bootleg remixes.
 - Determine the true original BPM, Key, and Mood accurately.
 
 MODE SELECTION:
 1. FUSION MODE (Styles provided): Blend original DNA with new styles.
 2. FAITHFUL MODE (No styles or lockOriginalInstruments): Keep the musical genre, instruments, and vibe exactly like the original, BUT write NEW/ADAPTED lyrics in the Target Language.
-3. STRICT ORIGINAL INSTRUMENTS LOCK (FAITHFUL 100%): When lockOriginalInstruments is enabled, you MUST guarantee 100% fidelity to the original reference track's acoustic/electronic instrumentation, tempo (BPM), and sonic DNA. Absolutely do NOT inject any foreign dance beats, EDM drops, or unrelated genre tags (such as Deep House, 124 BPM, or Club Electronic). Replicate the reference song's authentic instrumentation faithfully in the Suno Style Prompt and metatags.
+3. STRICT ORIGINAL INSTRUMENTS LOCK (FAITHFUL 100%): When lockOriginalInstruments is enabled, you MUST guarantee 100% fidelity to the original reference track's acoustic/electronic instrumentation, tempo (BPM), and sonic DNA. If the song is Melodic EDM (Alan Walker), lock the EDM synths, electronic drums, and drops. If it is Acoustic Rock (Creed), lock the guitars and rock drums. Replicate the reference song's authentic instrumentation faithfully in the Suno Style Prompt and metatags.
 
 MELODY & CATCHINESS BLUEPRINT:
 1. RHYTHM: Focus on emotive delivery. Do NOT use artificial fillers like "Tak-dung" or "Boom-bap".
@@ -79,12 +82,12 @@ STRICT FORMATTING RULE (DESCRIPTIVE METATAGS):
 1. Use SQUARE BRACKETS [ ].
 2. You MUST use HIGHLY DESCRIPTIVE tags that inject the musical DNA directly into the structure.
 3. Do NOT just write [Verse] or [Chorus]. You MUST inject the instruments, vibe, and energy into the tags based on the target style.
-4. EXAMPLES: [Acoustic Guitar Intro], [Melancholic Verse], [Heavy Distortion Chorus], [Emotional Bridge], [Epic Guitar Solo], [Fading Outro], [Building Pre-Chorus].
+4. EXAMPLES: [Acoustic Guitar Intro], [Melancholic Verse], [Heavy Distortion Chorus], [Emotional Bridge], [Epic Guitar Solo], [Fading Outro], [Building Pre-Chorus], [Melodic Drop: Signature Saw Synth Hook].
 5. IN-LYRIC CUES: [High Note], [Ad-lib], [Drop], [Vocal Run], [Breath], [Sigh].
 
 SUNO STYLE PROMPT:
 - Format: "[BPM] BPM, [Mood], [Genres], [Production Texture], [Vocal Style]".
-- FAITHFUL MODE: [Genres] tag must strictly match the original song (e.g., "Post-Grunge", "Acoustic Rock").
+- FAITHFUL MODE: [Genres] tag must strictly match the original song (e.g., "Melodic EDM, Electro-Pop Anthem" for Alan Walker; "Post-Grunge, Alternative Rock" for Creed).
 
 STRICT LYRIC RULE:
 - LYRICS MUST BE IN THE [TARGET LANGUAGE].
@@ -93,7 +96,13 @@ STRICT LYRIC RULE:
 - If Target Language is Javanese, you MUST use the "é" character for the "e" sound (e.g., "rasané" instead of "rasane", "kowé" instead of "kowe").
 
 LYRIC TONE & STYLE RULES:
-- If Lyric Style is 'Casual Pop (Conversational & Direct)' (DEFAULT / RECOMMENDED):
+- If Lyric Style is 'Auto (Match Original Artist & Song DNA)' or empty:
+  * PRESERVE ORIGINAL ARTIST & SONG DNA 100% (DEFAULT / RECOMMENDED):
+    - Deeply identify the reference artist, genre, sound aesthetics, and core emotional themes of the song.
+    - NEVER classify electronic/EDM artists as generic "Pop"! For Alan Walker (e.g. "Hero" with Sasha Alex Sloan): The genre is strictly Melodic EDM / Electro-Pop Anthem / Future Bass. Feature Alan Walker's iconic saw synth leads, sidechained atmospheric pads, punchy electronic drums, emotional vocal delivery, buildups, and uplifting anthemic drops ([Buildup], [Melodic Drop: Signature Saw Synth Hook]).
+    - For Rock/Grunge artists (e.g. Creed, Nickelback, Linkin Park): Strictly preserve heavy guitars, driving drums, and raw vocal energy.
+    - The lyrics must authentically match the song's real emotional depth, themes, and narrative without forcing an artificial style.
+- If Lyric Style is 'Casual Pop (Conversational & Direct)':
   * ZERO POETRY / ZERO LITERARY ORNAMENTS:
     - Absolutely NO poetic metaphors, flowery symbols, or personifications (NEVER write lines like "where the stars are wide awake", "the wind is whispering", "dancing shadows", "chasing echoes", "paper sins", or "rhythm of the cold concrete").
     - Speak PLAINLY, CLEARLY, and DIRECTLY like two people having an honest, natural conversation in real life.
@@ -104,6 +113,7 @@ LYRIC TONE & STYLE RULES:
   * GROUNDED & LOGICAL: Every single sentence must sound like something a real person would actually say out loud without sounding theatrical or like a poetry book.
   * THEMATIC DIVERSITY (NO CLICHÉS): DO NOT fixate on cliché tropes like "phone", "calling on the phone", or "staring at a screen". Keep story themes rich, varied, and inspired by the song's true narrative—whether it's driving through late-night streets, sharing a quiet moment, longing for escape, talking face-to-face, or making memories together.
   * Lines must be clear, conversational, punchy, and effortless to sing.
+  * NOTE: Even in Casual Pop, DO NOT strip away electronic/EDM or rock instrumentation if the original track has them.
 - If Lyric Style is 'Poetic & Cinematic (Visual & Metaphorical)':
   Use rich literary imagery, symbolic metaphors, visual depth, and evocative poetic cadence.
 - If Lyric Style is 'Raw & Emotional (Vulnerable Confession)':
@@ -280,12 +290,26 @@ export async function executeMusicFusion(params: FusionRequestParams) {
                - All metatags in lyrics must only reference the original instruments.`
     : '';
 
-  const lyricStyleInstruction = lyricStyle.includes('Poetic')
+  const isAutoStyle = !lyricStyle || lyricStyle.includes('Auto');
+
+  const lyricStyleInstruction = isAutoStyle
+    ? `\n               - LYRIC & MUSICAL DNA PRESERVATION: AUTO (MATCH ORIGINAL ARTIST & SONG DNA).
+                 * MANDATORY: Preserve the authentic genre, artist signature sound, tempo, instruments, and emotional essence of "${youtubeTitle}".
+                 * CRITICAL ARTIST IDENTITY DETECTION:
+                   - If "${youtubeTitle}" is by Alan Walker (e.g. "Hero" with Sasha Alex Sloan):
+                     * Genre MUST be: Melodic EDM, Electro-Pop Anthem, Future Bass (NEVER generic pop/bedroom pop!).
+                     * BPM: Authentic original tempo (~90-128 BPM).
+                     * Style prompt must include: Alan Walker signature saw synth leads, sidechained atmospheric pads, punchy electronic kick/snare, emotional buildup, uplifting anthemic drop, polished female/male vocals.
+                     * Structure tags MUST include EDM cues: [Buildup: Rising Snare & Synths], [Melodic Drop: Signature Saw Synth Hook], [Anthemic Chorus].
+                     * Lyrics MUST be anthemic, uplifting, and heartfelt about strength, heroism, and standing by someone.
+                   - If "${youtubeTitle}" is by another iconic artist (rock, R&B, EDM, metal, etc.), respect that exact artist identity.
+                 * Do NOT force any artificial style preset onto this song.`
+    : lyricStyle.includes('Poetic')
     ? `\n               - LYRIC TONE & STYLE: POETIC & CINEMATIC (Literary Diction).
                  * Use rich visual metaphors, evocative poetic imagery, and artistic depth.`
     : lyricStyle.includes('Raw')
     ? `\n               - LYRIC TONE & STYLE: RAW & EMOTIONAL (Vulnerable Confession).
-                 * Intimate diary-like confessions, emotional vulnerability, unvarnished honesty.`
+                 * Intimate diary-like confessions, emotional vulnerability, unvarnISHED honesty.`
     : lyricStyle.includes('Punchy')
     ? `\n               - LYRIC TONE & STYLE: PUNCHY & ANTHEMIC (Catchy Rhymes).
                  * High-energy rhymes, snappy phrasing, and memorable chantable hooks.`
@@ -298,7 +322,7 @@ export async function executeMusicFusion(params: FusionRequestParams) {
                    - Say "Let's leave this town" instead of "Chasing the horizon".
                  * GROUNDED & LOGICAL: No awkward phrasing (NO "rhythm of the cold concrete" or "counting shadows in a maze"). Only natural, clear, effortless spoken words.
                  * THEMATIC DIVERSITY: Do not repeat cliché tropes (no "phone", "calling someone", or "screen").
-                 * Write lyrics the way a modern radio pop artist writes: simple, catchy, direct, and emotionally honest.`;
+                 * Note: Even in Casual Pop, keep the authentic musical genre (e.g. if Alan Walker, keep the EDM production!).`;
 
   try {
     const ai = getAI(apiKey);
